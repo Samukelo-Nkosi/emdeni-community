@@ -1,7 +1,7 @@
 {
   "type": "module",
   "scripts": {
-    "build": "npm --prefix web run build",
+    "build": "npm --prefix web ci && npm --prefix web run build",
     "deploy": "npm run build && wrangler pages deploy web/dist --project-name=emdeni-community --branch=main --commit-dirty=true"
   },
   "devDependencies": {
