@@ -121,10 +121,10 @@ const summaryForDisplay = (summary?: string) => summary && summary.trim().length
 						<tbody>
 							{records.map((record) => (
 								<tr data-community-record data-record-id={record.id} data-search={`${record.type} ${record.title} ${record.summary}`}>
-									<td><span class={`type-pill type-${record.type.toLowerCase()}`}>{record.type}</span></td>
-									<td><a href={record.href}>{record.title}</a><small>{summaryForDisplay(record.summary)}</small></td>
-									<td>{formatDate(record.date)}</td>
-									<td><span class="published-state"><i aria-hidden="true"></i> PUBLISHED</span></td>
+									<td data-label="Type"><span class={`type-pill type-${record.type.toLowerCase()}`}>{record.type}</span></td>
+									<td data-label="Record"><a href={record.href}>{record.title}</a><small>{summaryForDisplay(record.summary)}</small></td>
+									<td data-label="Date">{formatDate(record.date)}</td>
+									<td data-label="Status"><span class="published-state"><i aria-hidden="true"></i> PUBLISHED</span></td>
 								</tr>
 							))}
 						</tbody>
