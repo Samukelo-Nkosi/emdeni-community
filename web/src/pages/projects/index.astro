@@ -1,0 +1,26 @@
+---
+import ContentCard from '../../components/ContentCard.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getProjects } from '../../utils/sanity';
+
+const projects = await getProjects();
+---
+
+<MainLayout title="Projects" description="Community-led projects and initiatives in Emdeni.">
+	<main id="main-content">
+		<header class="page-heading">
+			<p class="section-kicker">Built together</p>
+			<h1>Local ideas in action</h1>
+			<p>Find out what neighbours are working on and how you can take part.</p>
+		</header>
+		<section class="section listing-section" aria-label="Community projects">
+			{projects.length ? (
+				<div class="card-grid">
+					{projects.map((project) => (
+						<ContentCard href={`/projects/${project.slug}/`} kind="Project" title={project.title ?? 'Community project'} summary={project.summary ?? ''} status={project.status} />
+					))}
+				</div>
+			) : <p class="empty-state">Community projects will be shared here as they are published.</p>}
+		</section>
+	</main>
+</MainLayout>

@@ -1,0 +1,49 @@
+---
+import { PortableText } from 'astro-portabletext';
+import RecordSidebar from '../../components/RecordSidebar.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getImageUrl } from '../../utils/images';
+import { getEvent, getEventSlugs, getEvents, getUpdates } from '../../utils/sanity';
+
+export async function getStaticPaths() {
+	const events = await getEventSlugs();
+	return events.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
+
+const slug = Astro.params.slug;
+if (!slug) throw new Error('An event slug is required.');
+const event = await getEvent(slug);
+if (!event) throw new Error(`No published event found for ${slug}.`);
+const dateOptions: Intl.DateTimeFormatOptions = { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Johannesburg' };
+const startDate = event.startsAt ? new Date(event.startsAt).toLocaleString('en-ZA', dateOptions) : undefined;
+const endDate = event.endsAt ? new Date(event.endsAt).toLocaleString('en-ZA', dateOptions) : undefined;
+const imageUrl = event.mainImage ? getImageUrl(event.mainImage, 1400) : undefined;
+const [events, updates] = await Promise.all([getEvents(), getUpdates()]);
+const relatedItems = [
+	...events.filter((item) => item.slug !== slug).slice(0, 2).map((item) => ({ href: `/events/${item.slug}/`, title: item.title ?? 'Community event', type: 'EVENT', summary: item.summary })),
+	...updates.slice(0, 2).map((item) => ({ href: `/updates/${item.slug}/`, title: item.title ?? 'Community update', type: 'UPDATE', summary: item.summary })),
+].slice(0, 4);
+---
+
+<MainLayout title={event.title ?? 'Community event'} description={event.summary ?? undefined}>
+	<main id="main-content" class="record-page">
+		<article class="record-shell">
+			<header class="record-header">
+				<div class="record-index"><span>EVENT</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> UPCOMING</span></div>
+				<p class="record-eyebrow">Community event</p>
+				<h1 class="page-heading-title">{event.title}</h1>
+				<p class="record-deck">{event.summary}</p>
+				{startDate && <p class="record-published">STARTS <time datetime={event.startsAt}>{startDate}</time></p>}
+			</header>
+			<div class="record-layout">
+				<div class="record-content">
+					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={event.mainImage?.alt ?? ''} loading="lazy" /></figure>}
+					{event.participationDetails && <p class="record-callout">{event.participationDetails}</p>}
+					{event.registrationUrl && <p><a class="button-link" href={event.registrationUrl} target="_blank" rel="noreferrer">Event information</a></p>}
+					{event.body && <div class="rich-copy"><PortableText value={event.body} /></div>}
+				</div>
+				<RecordSidebar recordType="Community event" details={[{ label: 'Date and time', value: startDate ?? 'To be confirmed' }, ...(endDate ? [{ label: 'Ends', value: endDate }] : []), ...(event.venue ? [{ label: 'Venue', value: event.venue }] : [])]} relatedItems={relatedItems} />
+			</div>
+		</article>
+	</main>
+</MainLayout>

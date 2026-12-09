@@ -1,0 +1,48 @@
+---
+import { PortableText } from 'astro-portabletext';
+import RecordSidebar from '../../components/RecordSidebar.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getImageUrl } from '../../utils/images';
+import { getEvents, getProjects, getUpdate, getUpdates, getUpdateSlugs } from '../../utils/sanity';
+
+export async function getStaticPaths() {
+	const updates = await getUpdateSlugs();
+	return updates.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
+
+const slug = Astro.params.slug;
+if (!slug) throw new Error('An update slug is required.');
+const update = await getUpdate(slug);
+if (!update) throw new Error(`No published update found for ${slug}.`);
+const formattedDate = update.publishedAt
+	? new Date(update.publishedAt).toLocaleDateString('en-ZA', { dateStyle: 'long', timeZone: 'Africa/Johannesburg' })
+	: undefined;
+const imageUrl = update.mainImage ? getImageUrl(update.mainImage, 1400) : undefined;
+const [updates, events, projects] = await Promise.all([getUpdates(), getEvents(), getProjects()]);
+const relatedItems = [
+	...updates.filter((item) => item.slug !== slug).slice(0, 2).map((item) => ({ href: `/updates/${item.slug}/`, title: item.title ?? 'Community update', type: 'UPDATE', summary: item.summary })),
+	...events.slice(0, 2).map((item) => ({ href: `/events/${item.slug}/`, title: item.title ?? 'Community event', type: 'EVENT', summary: item.summary })),
+	...projects.slice(0, 1).map((item) => ({ href: `/projects/${item.slug}/`, title: item.title ?? 'Community project', type: 'PROJECT', summary: item.summary })),
+].slice(0, 4);
+---
+
+<MainLayout title={update.title ?? 'Community update'} description={update.summary ?? undefined}>
+	<main id="main-content" class="record-page">
+		<article class="record-shell">
+			<header class="record-header">
+				<div class="record-index"><span>{update.isAnnouncement ? 'NOTICE' : 'UPDATE'}</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> PUBLISHED</span></div>
+				<p class="record-eyebrow">{update.isAnnouncement ? 'Community notice' : 'Community update'}</p>
+				<h1 class="page-heading-title">{update.title}</h1>
+				<p class="record-deck">{update.summary}</p>
+				{formattedDate && <p class="record-published">PUBLISHED <time datetime={update.publishedAt}>{formattedDate}</time></p>}
+			</header>
+			<div class="record-layout">
+				<div class="record-content">
+					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={update.mainImage?.alt ?? ''} loading="lazy" /></figure>}
+					{update.body && <div class="rich-copy"><PortableText value={update.body} /></div>}
+				</div>
+				<RecordSidebar recordType={update.isAnnouncement ? 'Community notice' : 'Community update'} details={formattedDate ? [{ label: 'Published', value: formattedDate }] : []} relatedItems={relatedItems} />
+			</div>
+		</article>
+	</main>
+</MainLayout>

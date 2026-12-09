@@ -1,0 +1,26 @@
+---
+import ContentCard from '../../components/ContentCard.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getEvents } from '../../utils/sanity';
+
+const events = await getEvents();
+---
+
+<MainLayout title="Events" description="Upcoming community events in Emdeni, Soweto.">
+	<main id="main-content">
+		<header class="page-heading">
+			<p class="section-kicker">Save the date</p>
+			<h1>What's happening</h1>
+			<p>Gatherings, activities, and opportunities to meet up in Emdeni.</p>
+		</header>
+		<section class="section listing-section" aria-label="Upcoming events">
+			{events.length ? (
+				<div class="card-grid">
+					{events.map((event) => (
+						<ContentCard href={`/events/${event.slug}/`} kind="Event" title={event.title ?? 'Community event'} summary={event.summary ?? ''} date={event.startsAt} venue={event.venue} />
+					))}
+				</div>
+			) : <p class="empty-state">There are no upcoming events posted right now. Check back for the next gathering.</p>}
+		</section>
+	</main>
+</MainLayout>

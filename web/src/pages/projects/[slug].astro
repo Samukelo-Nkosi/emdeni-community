@@ -1,0 +1,44 @@
+---
+import { PortableText } from 'astro-portabletext';
+import RecordSidebar from '../../components/RecordSidebar.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getImageUrl } from '../../utils/images';
+import { getProject, getProjectSlugs, getProjects, getUpdates } from '../../utils/sanity';
+
+export async function getStaticPaths() {
+	const projects = await getProjectSlugs();
+	return projects.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
+
+const slug = Astro.params.slug;
+if (!slug) throw new Error('A project slug is required.');
+const project = await getProject(slug);
+if (!project) throw new Error(`No published project found for ${slug}.`);
+const imageUrl = project.mainImage ? getImageUrl(project.mainImage, 1400) : undefined;
+const [projects, updates] = await Promise.all([getProjects(), getUpdates()]);
+const relatedItems = [
+	...projects.filter((item) => item.slug !== slug).slice(0, 2).map((item) => ({ href: `/projects/${item.slug}/`, title: item.title ?? 'Community project', type: 'PROJECT', summary: item.summary })),
+	...updates.slice(0, 2).map((item) => ({ href: `/updates/${item.slug}/`, title: item.title ?? 'Community update', type: 'UPDATE', summary: item.summary })),
+].slice(0, 4);
+---
+
+<MainLayout title={project.title ?? 'Community project'} description={project.summary ?? undefined}>
+	<main id="main-content" class="record-page">
+		<article class="record-shell">
+			<header class="record-header">
+				<div class="record-index"><span>PROJECT</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> {project.status?.toUpperCase() ?? 'IN PROGRESS'}</span></div>
+				<p class="record-eyebrow">Community project</p>
+				<h1 class="page-heading-title">{project.title}</h1>
+				<p class="record-deck">{project.summary}</p>
+			</header>
+			<div class="record-layout">
+				<div class="record-content">
+					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={project.mainImage?.alt ?? ''} loading="lazy" /></figure>}
+					{project.body && <div class="rich-copy"><PortableText value={project.body} /></div>}
+					<p><a class="button-link" href="/get-involved/">Find out how to take part</a></p>
+				</div>
+				<RecordSidebar recordType="Community project" details={project.status ? [{ label: 'Status', value: project.status }] : []} relatedItems={relatedItems} />
+			</div>
+		</article>
+	</main>
+</MainLayout>

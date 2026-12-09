@@ -1,0 +1,53 @@
+---
+type RelatedItem = {
+	href: string;
+	title: string;
+	type: string;
+	summary?: string;
+};
+
+type DetailItem = {
+	label: string;
+	value: string;
+};
+
+type Props = {
+	recordType: string;
+	details: DetailItem[];
+	relatedItems?: RelatedItem[];
+};
+
+const { recordType, details, relatedItems = [] } = Astro.props;
+---
+
+<aside class="record-sidebar">
+	<section class="record-facts">
+		<h2>Record details</h2>
+		<dl>
+			<dt>Record type</dt>
+			<dd>{recordType}</dd>
+			{details.map((item) => (
+				<>
+					<dt>{item.label}</dt>
+					<dd>{item.value}</dd>
+				</>
+			))}
+		</dl>
+	</section>
+	<section class="record-reading">
+		<h2>Further reading</h2>
+		{relatedItems.length ? (
+			<ul>
+				{relatedItems.map((item) => (
+					<li>
+						<span>{item.type}</span>
+						<a href={item.href}>{item.title}</a>
+						{item.summary && <p>{item.summary}</p>}
+					</li>
+				))}
+			</ul>
+		) : (
+			<p class="related-empty">More community records will appear here as they are published.</p>
+		)}
+	</section>
+</aside>

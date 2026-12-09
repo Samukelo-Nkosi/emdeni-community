@@ -1,0 +1,126 @@
+---
+import { Search } from '@lucide/astro';
+import '../styles/global.css';
+import { getSiteSettings } from '../utils/sanity';
+
+const { title, description = 'Community news, events, and initiatives from Emdeni, Soweto.' } = Astro.props;
+const settings = await getSiteSettings();
+const siteName = settings?.siteName ?? 'Emdeni Community';
+const whatsappDigits = settings?.whatsappNumber?.replace(/\D/g, '');
+const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefined;
+const facebookUrl = settings?.socialLinks?.find((link) => link.label?.toLowerCase() === 'facebook')?.url ?? 'https://www.facebook.com/share/g/18VwQ9VGGq/';
+const currentPath = Astro.url.pathname;
+const pathSegments = currentPath.split('/').filter(Boolean);
+const routeLabels: Record<string, string> = {
+	updates: 'Updates',
+	events: 'Events',
+	projects: 'Projects',
+	about: 'About',
+	'get-involved': 'Get involved',
+	contact: 'Contact',
+};
+const breadcrumbs = pathSegments.map((segment, index) => ({
+	label: index === pathSegments.length - 1 && title ? title : routeLabels[segment] ?? segment.replaceAll('-', ' '),
+	href: `/${pathSegments.slice(0, index + 1).join('/')}/`,
+}));
+const navigation = [
+	{ label: 'Home', href: '/' },
+	{ label: 'Updates', href: '/updates/' },
+	{ label: 'Events', href: '/events/' },
+	{ label: 'Projects', href: '/projects/' },
+	{ label: 'About', href: '/about/' },
+	{ label: 'Get involved', href: '/get-involved/' },
+];
+---
+
+<html lang="en-ZA">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title ? `${title} | ${siteName}` : siteName}</title>
+	</head>
+	<body>
+		<a class="skip-link" href="#main-content">Skip to content</a>
+		<header class="site-header" id="top">
+			<a class="brand" href="/" aria-label={`${siteName}, home`}>
+				<span class="brand-mark" aria-hidden="true">E</span>
+				<span class="brand-copy"><strong>{siteName}</strong><small>COMMUNITY HUB · SOWETO</small></span>
+			</a>
+			<nav class="primary-nav desktop-navigation" aria-label="Main navigation">
+				{navigation.map((item) => (
+					<a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+						{item.label}
+					</a>
+				))}
+			</nav>
+			<div class="header-actions">
+				<a class="search-control" href="/#community-search" aria-label="Search Emdeni community records" title="Search"><Search size={19} strokeWidth={2} /></a>
+				<a class="header-group-link" href={facebookUrl} target="_blank" rel="noreferrer">Join the group <span aria-hidden="true">&rarr;</span></a>
+				<a class="contact-link" href={whatsappUrl ?? '/contact/'}>{whatsappUrl ? 'WhatsApp' : 'Contact'}</a>
+			</div>
+			<details class="mobile-navigation">
+				<summary aria-label="Open main navigation"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary>
+				<nav class="mobile-menu-links" aria-label="Main navigation">
+					{navigation.map((item) => (
+						<a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>
+					))}
+				</nav>
+			</details>
+		</header>
+		{breadcrumbs.length > 0 && (
+			<nav class="breadcrumbs" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					{breadcrumbs.map((crumb, index) => (
+						<li>
+							<span class="breadcrumb-divider" aria-hidden="true">/</span>
+							{index === breadcrumbs.length - 1 ? <span aria-current="page">{crumb.label}</span> : <a href={crumb.href}>{crumb.label}</a>}
+						</li>
+					))}
+				</ol>
+			</nav>
+		)}
+		<slot />
+		<footer class="site-footer">
+			<div class="footer-invitation">
+				<div>
+					<p class="footer-kicker">EMDENI · SOWETO</p>
+					<h2>Ekasi lakho.<br />Your community, in the record.</h2>
+					<p>{settings?.tagline ?? 'Get to know the latest trends ekasi lakho.'}</p>
+				</div>
+				<a class="footer-join" href={facebookUrl} target="_blank" rel="noreferrer">Join the conversation <span aria-hidden="true">&rarr;</span></a>
+			</div>
+			<div class="footer-directory">
+				<div class="footer-about">
+					<a class="footer-brand" href="/" aria-label={`${siteName}, home`}>
+						<span class="brand-mark" aria-hidden="true">E</span>
+						<strong>{siteName}</strong>
+					</a>
+					<p>A community hub for Emdeni, Soweto. Sharing local updates, gatherings, and the work happening around us.</p>
+				</div>
+				<nav class="footer-column" aria-label="Explore">
+					<h3>EXPLORE</h3>
+					<a href="/updates/">Updates</a>
+					<a href="/events/">Events</a>
+					<a href="/projects/">Projects</a>
+					<a href="/about/">About</a>
+				</nav>
+				<div class="footer-column">
+					<h3>CONNECT</h3>
+					<a href="/get-involved/">Get involved</a>
+					<a href="/contact/">Contact</a>
+					{settings?.contactEmail && <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
+					{settings?.socialLinks?.map((link) => (
+						<a href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
+					))}
+				</div>
+			</div>
+			<div class="footer-bottom">
+				<span>&copy; {new Date().getFullYear()} {siteName} · Emdeni, Soweto</span>
+				<a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+			</div>
+		</footer>
+	</body>
+</html>

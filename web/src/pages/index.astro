@@ -1,0 +1,205 @@
+---
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Search } from '@lucide/astro';
+import MainLayout from '../layouts/main.astro';
+import { getImageUrl } from '../utils/images';
+import { getHomePage } from '../utils/sanity';
+
+const homePage = await getHomePage();
+const updates = homePage?.recentUpdates ?? [];
+const events = homePage?.upcomingEvents ?? [];
+const projects = homePage?.recentProjects ?? [];
+const featuredUpdate = homePage?.featuredUpdate ?? updates[0];
+const featuredProject = homePage?.featuredProject;
+const counts = homePage?.recordCounts ?? { updates: 0, events: 0, projects: 0 };
+const featureImage = featuredUpdate?.mainImage ? getImageUrl(featuredUpdate.mainImage, 1200) : undefined;
+const nextEvent = events[0];
+const records = [
+	...updates.map((record) => ({
+		id: record._id, type: 'Update', title: record.title ?? 'Community update', summary: record.summary ?? '', href: `/updates/${record.slug}/`, date: record.publishedAt,
+	})),
+	...events.map((record) => ({
+		id: record._id, type: 'Event', title: record.title ?? 'Community event', summary: record.summary ?? '', href: `/events/${record.slug}/`, date: record.startsAt,
+	})),
+	...projects.map((record) => ({
+		id: record._id, type: 'Project', title: record.title ?? 'Community project', summary: record.summary ?? '', href: `/projects/${record.slug}/`, date: record._updatedAt,
+	})),
+].sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime());
+const formatDate = (date?: string) => date
+	? new Date(date).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Johannesburg' })
+	: 'Date to be confirmed';
+const summaryForDisplay = (summary?: string) => summary && summary.trim().length >= 24
+	? summary
+	: 'A community record from Emdeni, Soweto.';
+---
+
+<MainLayout title="Home" description={homePage?.heroDescription ?? 'Community updates, events, and projects from Emdeni, Soweto.'}>
+	<main id="main-content" class="archive-home">
+		<section class="archive-search" id="community-search" aria-labelledby="archive-title">
+			<div class="archive-search-heading">
+				<p class="archive-kicker">EMDENI KAS'LAM <span>·</span> COMMUNITY RECORD</p>
+				<h1 id="archive-title">Find what's happening <em>ekasi.</em></h1>
+				<p>{homePage?.heroDescription ?? 'The people, stories, gatherings, and ideas shaping Emdeni, Soweto.'}</p>
+			</div>
+			<form class="archive-search-form" id="community-search-form" role="search">
+				<label class="visually-hidden" for="community-search-input">Search community updates, events, and projects</label>
+				<div class="archive-search-field">
+					<Search size={21} aria-hidden="true" />
+					<input id="community-search-input" type="search" placeholder="Search updates, events, projects..." autocomplete="off" />
+					<button type="submit">Search <ArrowRight size={16} aria-hidden="true" /></button>
+				</div>
+				<p id="community-search-status" class="search-hint" aria-live="polite">Search the latest records from around Emdeni.</p>
+			</form>
+			<div class="archive-counts" aria-label="Published community records">
+				<div><strong>{counts.updates}</strong><span>UPDATES</span></div>
+				<div><strong>{counts.events}</strong><span>UPCOMING EVENTS</span></div>
+				<div><strong>{counts.projects}</strong><span>PROJECTS</span></div>
+				<p>Records shared by Emdeni Kas'Lam</p>
+			</div>
+		</section>
+
+		<section class="feature-and-date" aria-label="Featured community record and upcoming event">
+			<article class="lead-record" data-community-record={featuredUpdate ? true : undefined} data-record-id={featuredUpdate?._id} data-search={featuredUpdate ? `${featuredUpdate.title} ${featuredUpdate.summary}` : undefined}>
+				{featureImage ? (
+					<a class="lead-image-link" href={`/updates/${featuredUpdate?.slug}/`} aria-label={`Read ${featuredUpdate?.title}`}>
+						<img class="lead-image" src={featureImage} alt={featuredUpdate?.mainImage?.alt ?? ''} fetchpriority="high" />
+					</a>
+				) : (
+					<div class="lead-image lead-image-placeholder" aria-hidden="true"><span>EMDENI<br />KAS'LAM</span><small>COMMUNITY · SOWETO</small></div>
+				)}
+				<div class="lead-copy">
+					<p class="record-label">{featuredUpdate ? 'CURRENT FEATURE · COMMUNITY UPDATE' : 'WELCOME · EMDENI, SOWETO'}</p>
+					<h2>{featuredUpdate?.title ?? homePage?.heroHeading ?? 'Emdeni Kas\'Lam'}</h2>
+					<p class="lead-summary">{featuredUpdate ? summaryForDisplay(featuredUpdate.summary) : homePage?.introduction ?? 'Get to know the latest trends ekasi lakho. Find the updates, gatherings, and community projects happening around us.'}</p>
+					<div class="lead-actions">
+						<a class="lead-primary" href={featuredUpdate ? `/updates/${featuredUpdate.slug}/` : 'https://www.facebook.com/share/g/18VwQ9VGGq/'} target={featuredUpdate ? undefined : '_blank'} rel={featuredUpdate ? undefined : 'noreferrer'}>{featuredUpdate ? 'Read the update' : 'Join the community'} <ArrowRight size={16} aria-hidden="true" /></a>
+						{featuredUpdate?.publishedAt && <time datetime={featuredUpdate.publishedAt}>{formatDate(featuredUpdate.publishedAt)}</time>}
+					</div>
+					<p class="lead-ref">EMDENI KAS'LAM · COMMUNITY RECORD</p>
+				</div>
+			</article>
+
+			<aside class="date-panel">
+				<div class="panel-title-row"><div><p class="record-label">ON THE CALENDAR</p><h2>Coming up</h2></div><span class="today-mark">EK</span></div>
+				{nextEvent ? (
+					<a class="next-event" href={`/events/${nextEvent.slug}/`}>
+						<time class="event-date" datetime={nextEvent.startsAt}><strong>{new Date(nextEvent.startsAt).toLocaleDateString('en-ZA', { day: '2-digit', timeZone: 'Africa/Johannesburg' })}</strong><span>{new Date(nextEvent.startsAt).toLocaleDateString('en-ZA', { month: 'short', timeZone: 'Africa/Johannesburg' }).toUpperCase()}</span></time>
+						<span class="next-event-copy"><strong>{nextEvent.title}</strong><small>{formatDate(nextEvent.startsAt)}{nextEvent.venue ? ` · ${nextEvent.venue}` : ''}</small></span>
+						<ArrowUpRight size={18} aria-hidden="true" />
+					</a>
+				) : (
+					<div class="no-event"><span class="no-event-date">NEXT<br />EVENT</span><p>No upcoming event has been posted yet. Check back for the next gathering.</p></div>
+				)}
+				{events.slice(1, 4).map((event) => (
+					<a class="event-row" href={`/events/${event.slug}/`}><time datetime={event.startsAt}>{formatDate(event.startsAt)}</time><strong>{event.title}</strong><ArrowUpRight size={15} aria-hidden="true" /></a>
+				))}
+				<a class="panel-more" href="/events/">View all events <ArrowRight size={15} aria-hidden="true" /></a>
+			</aside>
+		</section>
+
+		<section class="browse-section" aria-labelledby="browse-title">
+			<div class="section-heading archive-section-heading">
+				<div><p class="record-label">START EXPLORING</p><h2 id="browse-title">Browse the community</h2></div>
+				<a href="/about/">About Emdeni <ArrowRight size={16} aria-hidden="true" /></a>
+			</div>
+			<div class="browse-grid">
+				<a class="browse-item" href="/updates/"><span class="browse-index">01</span><span><strong>Updates</strong><small>News and notices from around Emdeni</small></span><b>{counts.updates}</b><ArrowUpRight size={18} aria-hidden="true" /></a>
+				<a class="browse-item" href="/events/"><span class="browse-index">02</span><span><strong>Events</strong><small>Gatherings and things to do together</small></span><b>{counts.events}</b><ArrowUpRight size={18} aria-hidden="true" /></a>
+				<a class="browse-item" href="/projects/"><span class="browse-index">03</span><span><strong>Projects</strong><small>Local ideas and community initiatives</small></span><b>{counts.projects}</b><ArrowUpRight size={18} aria-hidden="true" /></a>
+				<a class="browse-item" href="/get-involved/"><span class="browse-index">04</span><span><strong>Get involved</strong><small>Find a way to take part</small></span><b>&nbsp;</b><ArrowUpRight size={18} aria-hidden="true" /></a>
+			</div>
+		</section>
+
+		<section class="latest-records-section" aria-labelledby="latest-records-title">
+			<div class="section-heading archive-section-heading">
+				<div><p class="record-label">FRESH FROM THE COMMUNITY</p><h2 id="latest-records-title">Recently added</h2></div>
+				<a href="/updates/">All updates <ArrowRight size={16} aria-hidden="true" /></a>
+			</div>
+			{records.length ? (
+				<div class="records-table-wrap">
+					<table class="records-table" id="community-records-table">
+						<thead><tr><th scope="col">TYPE</th><th scope="col">RECORD</th><th scope="col">DATE</th><th scope="col">STATUS</th></tr></thead>
+						<tbody>
+							{records.map((record) => (
+								<tr data-community-record data-record-id={record.id} data-search={`${record.type} ${record.title} ${record.summary}`}>
+									<td><span class={`type-pill type-${record.type.toLowerCase()}`}>{record.type}</span></td>
+									<td><a href={record.href}>{record.title}</a><small>{summaryForDisplay(record.summary)}</small></td>
+									<td>{formatDate(record.date)}</td>
+									<td><span class="published-state"><i aria-hidden="true"></i> PUBLISHED</span></td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+					<p class="no-search-results" id="no-search-results" hidden>No matching community records. Try another search.</p>
+				</div>
+			) : (
+				<p class="empty-state">New community records will appear here when updates, events, or projects are published.</p>
+			)}
+		</section>
+
+		<section class="featured-updates-section" aria-labelledby="featured-updates-title">
+			<div class="section-heading archive-section-heading">
+				<div><p class="record-label">THE LATEST STORIES</p><h2 id="featured-updates-title">From around the neighbourhood</h2></div>
+				<a href="/updates/">See all updates <ArrowRight size={16} aria-hidden="true" /></a>
+			</div>
+			{updates.length ? (
+				<div class="archive-card-grid">
+					{updates.slice(0, 6).map((update) => {
+						const image = update.mainImage ? getImageUrl(update.mainImage, 720) : undefined;
+						return (
+							<article class="archive-card" data-community-record data-record-id={update._id} data-search={`update ${update.title} ${update.summary}`}>
+								<a class="archive-card-image" href={`/updates/${update.slug}/`} aria-label={`Read ${update.title}`}>
+									{image ? <img src={image} alt={update.mainImage?.alt ?? ''} loading="lazy" /> : <span aria-hidden="true">EMDENI<br />KAS'LAM</span>}
+								</a>
+								<div class="archive-card-copy">
+									<p class="record-label">COMMUNITY UPDATE</p>
+									<h3><a href={`/updates/${update.slug}/`}>{update.title}</a></h3>
+									{update.publishedAt && <time datetime={update.publishedAt}>{formatDate(update.publishedAt)}</time>}
+									<p>{summaryForDisplay(update.summary)}</p>
+									<a class="card-read-more" href={`/updates/${update.slug}/`}>Read update <ArrowRight size={15} aria-hidden="true" /></a>
+								</div>
+							</article>
+						)
+					})}
+				</div>
+			) : <p class="empty-state">When the community publishes a story, it will be featured here.</p>}
+		</section>
+
+		{featuredProject && (
+			<section class="featured-project-band">
+				<div><p class="record-label">IDEAS IN ACTION · {featuredProject.status?.toUpperCase()}</p><h2>{featuredProject.title}</h2><p>{featuredProject.summary}</p><a class="panel-more" href={`/projects/${featuredProject.slug}/`}>Explore this project <ArrowRight size={15} aria-hidden="true" /></a></div>
+				{featuredProject.mainImage && <img src={getImageUrl(featuredProject.mainImage, 960)} alt={featuredProject.mainImage.alt ?? ''} loading="lazy" />}
+			</section>
+		)}
+
+		<section class="community-note">
+			<div><p class="record-label">THE CONVERSATION CONTINUES</p><h2>Part of the story is what we share with each other.</h2><p>Join Emdeni Kas'Lam on Facebook for conversations with neighbours.</p></div>
+			<a class="lead-primary" href="https://www.facebook.com/share/g/18VwQ9VGGq/" target="_blank" rel="noreferrer">Visit the Facebook group <ArrowUpRight size={17} aria-hidden="true" /></a>
+		</section>
+	</main>
+	<script>
+		const form = document.querySelector<HTMLFormElement>('#community-search-form');
+		const input = document.querySelector<HTMLInputElement>('#community-search-input');
+		const status = document.querySelector<HTMLElement>('#community-search-status');
+		const noResults = document.querySelector<HTMLElement>('#no-search-results');
+		const searchableRecords = Array.from(document.querySelectorAll<HTMLElement>('[data-community-record]'));
+
+		function filterRecords() {
+			const query = input?.value.trim().toLocaleLowerCase() ?? '';
+			const matchingIds = new Set<string>();
+			for (const record of searchableRecords) {
+				const matches = !query || (record.dataset.search ?? '').toLocaleLowerCase().includes(query);
+				record.hidden = !matches;
+				if (matches) matchingIds.add(record.dataset.recordId ?? record.dataset.search ?? 'record');
+			}
+			const visible = matchingIds.size;
+			if (status) status.textContent = query ? `${visible} matching record${visible === 1 ? '' : 's'}.` : 'Search the latest records from around Emdeni.';
+			if (noResults) noResults.hidden = !query || visible > 0;
+		}
+
+		input?.addEventListener('input', filterRecords);
+		form?.addEventListener('submit', (event) => {
+			event.preventDefault();
+			filterRecords();
+		});
+	</script>
+</MainLayout>

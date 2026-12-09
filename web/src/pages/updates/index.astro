@@ -1,0 +1,26 @@
+---
+import ContentCard from '../../components/ContentCard.astro';
+import MainLayout from '../../layouts/main.astro';
+import { getUpdates } from '../../utils/sanity';
+
+const updates = await getUpdates();
+---
+
+<MainLayout title="Updates" description="News and notices from the Emdeni community.">
+	<main id="main-content">
+		<header class="page-heading">
+			<p class="section-kicker">The latest</p>
+			<h1>Updates from Emdeni</h1>
+			<p>News, notices, and stories shared by the community.</p>
+		</header>
+		<section class="section listing-section" aria-label="Community updates">
+			{updates.length ? (
+				<div class="card-grid">
+					{updates.map((update) => (
+						<ContentCard href={`/updates/${update.slug}/`} kind={update.isAnnouncement ? 'Notice' : 'Update'} title={update.title ?? 'Community update'} summary={update.summary ?? ''} date={update.publishedAt} />
+					))}
+				</div>
+			) : <p class="empty-state">No updates have been published yet. New community news will appear here.</p>}
+		</section>
+	</main>
+</MainLayout>

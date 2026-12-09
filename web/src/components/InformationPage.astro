@@ -1,0 +1,38 @@
+---
+import { PortableText } from 'astro-portabletext';
+import MainLayout from '../layouts/main.astro';
+import { getInformationPage, getSiteSettings } from '../utils/sanity';
+
+type Props = {
+	pageType: 'about' | 'get-involved' | 'contact';
+	title: string;
+	summary: string;
+	fallback: string;
+};
+
+const { pageType, title, summary, fallback } = Astro.props;
+const [page, settings] = await Promise.all([getInformationPage(pageType), getSiteSettings()]);
+const whatsappDigits = settings?.whatsappNumber?.replace(/\D/g, '');
+const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefined;
+---
+
+<MainLayout title={page?.title ?? title} description={page?.summary ?? summary}>
+	<main id="main-content" class="info-page">
+		<p class="section-kicker">Emdeni - Soweto</p>
+		<h1 class="page-heading-title">{page?.title ?? title}</h1>
+		<p class="detail-summary">{page?.summary ?? summary}</p>
+		{page?.body ? (
+			<div class="rich-copy"><PortableText value={page.body} /></div>
+		) : (
+			<p class="rich-copy">{fallback}</p>
+		)}
+		{pageType === 'contact' && (
+			<div class="contact-options">
+				{settings?.contactEmail && <p><a class="text-link" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></p>}
+				{whatsappUrl && <p><a class="button-link" href={whatsappUrl}>Message us on WhatsApp</a></p>}
+				{!settings?.contactEmail && !whatsappUrl && <p class="empty-state">Public contact details have not been added yet.</p>}
+			</div>
+		)}
+		{pageType === 'get-involved' && <p><a class="button-link" href="/contact/">Contact the community</a></p>}
+	</main>
+</MainLayout>

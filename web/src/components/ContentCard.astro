@@ -1,0 +1,30 @@
+---
+type Props = {
+	href: string;
+	kind: string;
+	title: string;
+	summary: string;
+	date?: string;
+	status?: string;
+	venue?: string;
+};
+
+const { href, kind, title, summary, date, status, venue } = Astro.props;
+const formattedDate = date
+	? new Date(date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
+	: undefined;
+---
+
+<article class="content-card">
+	<a href={href} class="card-link">
+		<span class="card-kind">{kind}</span>
+		<h3>{title}</h3>
+		<p>{summary}</p>
+		<div class="card-meta">
+			{formattedDate && <time datetime={date}>{formattedDate}</time>}
+			{status && <span>{status}</span>}
+			{venue && <span>{venue}</span>}
+		</div>
+		<span class="card-arrow" aria-hidden="true">&rarr;</span>
+	</a>
+</article>
