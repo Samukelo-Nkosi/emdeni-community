@@ -31,6 +31,10 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefin
 				{settings?.contactEmail && <p><a class="text-link" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></p>}
 				{whatsappUrl && <p><a class="button-link" href={whatsappUrl}>Message us on WhatsApp</a></p>}
 				{!settings?.contactEmail && !whatsappUrl && <p class="empty-state">Public contact details have not been added yet.</p>}
+				<div class="publisher-credit">
+					<p class="publisher-kicker">PUBLISHED &amp; DEVELOPED BY</p>
+					<strong>Wekunene IT</strong>
+				</div>
 			</div>
 		)}
 		{pageType === 'get-involved' && <p><a class="button-link" href="/contact/">Contact the community</a></p>}
