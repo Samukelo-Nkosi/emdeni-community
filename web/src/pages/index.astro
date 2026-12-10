@@ -68,7 +68,7 @@ const summaryForDisplay = (summary?: string) => summary && summary.trim().length
 					<div class="lead-image lead-image-placeholder" aria-hidden="true"><span>EMDENI<br />KAS'LAM</span><small>COMMUNITY · SOWETO</small></div>
 				)}
 				<div class="lead-copy">
-					<p class="record-label">{featuredUpdate ? 'LATEST STORY · COMMUNITY UPDATE' : 'WELCOME · EMDENI, SOWETO'}</p>
+					<p class="record-label">{featuredUpdate?.isAnnouncement ? 'RECENT NOTICE · COMMUNITY RECORD' : featuredUpdate ? 'CURRENT FEATURE · COMMUNITY UPDATE' : 'WELCOME · EMDENI, SOWETO'}</p>
 					<h2>{featuredUpdate?.title ?? 'A living record of Emdeni'}</h2>
 					<p class="lead-summary">{featuredUpdate ? summaryForDisplay(featuredUpdate.summary) : homePage?.introduction ?? 'Get to know the latest trends ekasi lakho. Find the updates, gatherings, and community projects happening around us.'}</p>
 					<div class="lead-actions">

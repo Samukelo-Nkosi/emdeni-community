@@ -1,19 +1,16 @@
 # Local content and development
 
-The public website is generated as a static Astro site. It does not need a Sanity project, API, or token to build.
+The public website is generated as a static Astro site. At build time, Astro reads published documents from the Sanity project configured in `studio/sanity.config.ts`. The dataset is public, so the website build does not need a Sanity token. If Sanity cannot be reached during a build, the local JSON file is used as a fallback.
 
-## Edit site content
+## Publish site content
 
-Update `web/src/data/community.json`:
+Create and publish updates, events, projects, and information pages in the Sanity Studio. Configure the homepage and site details there as well. Only published documents are included in the public site.
 
-- `homePage` controls the homepage introduction.
-- `updates`, `events`, and `projects` are arrays of records. Each record needs a unique `_id` and `slug` string. Dates use ISO 8601 strings. Optional images use `{ "url": "/images/example.jpg", "alt": "Description" }`.
-- `informationPages` holds the About, Get involved, and Contact page text.
-- `siteSettings` holds the site name, tagline, and optional public contact details.
+After publishing, rebuild the static site with `npm run build` and deploy the new `web/dist/` output. When Cloudflare Pages is connected to GitHub, pushing the change that triggers a deployment will fetch the current published Sanity content during that build. Publishing in Studio alone does not immediately change the already-deployed static website.
 
-Rich-text `body` fields use Sanity Portable Text blocks, which the existing page templates render. Add local images under `web/public/images/` and reference them with paths beginning `/images/`.
+The website's Studio dataset is `production`. The Astro build queries published documents directly from Sanity; no browser-side Sanity credentials are used.
 
-Every content change is included on the next static build. Detail pages are generated from records that have a `slug`.
+`web/src/data/community.json` remains available as a local fallback for development or when the Sanity API is unavailable. Content entered there is not written back to Studio.
 
 ## Run the apps
 
