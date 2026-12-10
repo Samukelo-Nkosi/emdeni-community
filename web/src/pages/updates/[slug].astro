@@ -1,6 +1,7 @@
 ---
 import { PortableText } from 'astro-portabletext';
 import RecordSidebar from '../../components/RecordSidebar.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import MainLayout from '../../layouts/main.astro';
 import { getImageUrl } from '../../utils/images';
 import { getEvents, getProjects, getUpdate, getUpdates, getUpdateSlugs } from '../../utils/static-content';
@@ -29,13 +30,9 @@ const relatedItems = [
 <MainLayout title={update.title ?? 'Community update'} description={update.summary ?? undefined}>
 	<main id="main-content" class="record-page">
 		<article class="record-shell">
-			<header class="record-header">
-				<div class="record-index"><span>{update.isAnnouncement ? 'NOTICE' : 'UPDATE'}</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> PUBLISHED</span></div>
-				<p class="record-eyebrow">{update.isAnnouncement ? 'Community notice' : 'Community update'}</p>
-				<h1 class="page-heading-title">{update.title}</h1>
-				<p class="record-deck">{update.summary}</p>
-				{formattedDate && <p class="record-published">PUBLISHED <time datetime={update.publishedAt}>{formattedDate}</time></p>}
-			</header>
+			<RecordHeader label={update.isAnnouncement ? 'NOTICE' : 'UPDATE'} eyebrow={update.isAnnouncement ? 'Community notice' : 'Community update'} title={update.title ?? 'Community update'} summary={update.summary} state="PUBLISHED">
+				{formattedDate && <p slot="metadata" class="record-published">PUBLISHED <time datetime={update.publishedAt}>{formattedDate}</time></p>}
+			</RecordHeader>
 			<div class="record-layout">
 				<div class="record-content">
 					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={update.mainImage?.alt ?? ''} loading="lazy" /></figure>}

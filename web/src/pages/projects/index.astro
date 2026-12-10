@@ -1,19 +1,17 @@
 ---
 import ContentCard from '../../components/ContentCard.astro';
 import MainLayout from '../../layouts/main.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import { getProjects } from '../../utils/static-content';
 
 const projects = await getProjects();
 ---
 
 <MainLayout title="Projects" description="Community-led projects and initiatives in Emdeni.">
-	<main id="main-content">
-		<header class="page-heading">
-			<p class="section-kicker">Built together</p>
-			<h1>Local ideas in action</h1>
-			<p>Find out what neighbours are working on and how you can take part.</p>
-		</header>
-		<section class="section listing-section" aria-label="Community projects">
+	<main id="main-content" class="record-page listing-page">
+		<article class="record-shell">
+			<RecordHeader label="PROJECTS" eyebrow="Built together" title="Local ideas in action" summary="Find out what neighbours are working on and how you can take part." />
+			<section class="section listing-section" aria-label="Community projects">
 			{projects.length ? (
 				<div class="card-grid">
 					{projects.map((project) => (
@@ -21,6 +19,7 @@ const projects = await getProjects();
 					))}
 				</div>
 			) : <p class="empty-state">Community projects will be shared here as they are published.</p>}
-		</section>
+			</section>
+		</article>
 	</main>
 </MainLayout>

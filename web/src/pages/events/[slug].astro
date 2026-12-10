@@ -1,6 +1,7 @@
 ---
 import { PortableText } from 'astro-portabletext';
 import RecordSidebar from '../../components/RecordSidebar.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import MainLayout from '../../layouts/main.astro';
 import { getImageUrl } from '../../utils/images';
 import { getEvent, getEventSlugs, getEvents, getUpdates } from '../../utils/static-content';
@@ -28,13 +29,9 @@ const relatedItems = [
 <MainLayout title={event.title ?? 'Community event'} description={event.summary ?? undefined}>
 	<main id="main-content" class="record-page">
 		<article class="record-shell">
-			<header class="record-header">
-				<div class="record-index"><span>EVENT</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> UPCOMING</span></div>
-				<p class="record-eyebrow">Community event</p>
-				<h1 class="page-heading-title">{event.title}</h1>
-				<p class="record-deck">{event.summary}</p>
-				{startDate && <p class="record-published">STARTS <time datetime={event.startsAt}>{startDate}</time></p>}
-			</header>
+			<RecordHeader label="EVENT" eyebrow="Community event" title={event.title ?? 'Community event'} summary={event.summary} state="UPCOMING">
+				{startDate && <p slot="metadata" class="record-published">STARTS <time datetime={event.startsAt}>{startDate}</time></p>}
+			</RecordHeader>
 			<div class="record-layout">
 				<div class="record-content">
 					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={event.mainImage?.alt ?? ''} loading="lazy" /></figure>}

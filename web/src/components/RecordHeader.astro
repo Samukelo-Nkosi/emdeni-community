@@ -1,0 +1,24 @@
+---
+type Props = {
+	label: string;
+	eyebrow: string;
+	title: string;
+	summary?: string;
+	state?: string;
+};
+
+const { label, eyebrow, title, summary, state = 'OPEN ARCHIVE' } = Astro.props;
+---
+
+<header class="record-header">
+	<div class="record-index">
+		<span>{label}</span>
+		<span>COMMUNITY RECORD</span>
+		<span class="record-state"><i aria-hidden="true"></i> {state}</span>
+	</div>
+	<p class="record-eyebrow">{eyebrow}</p>
+	<h1 class="page-heading-title">{title}</h1>
+	{summary && <p class="record-deck">{summary}</p>}
+	<slot name="metadata" />
+	<slot />
+</header>

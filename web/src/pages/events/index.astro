@@ -1,19 +1,17 @@
 ---
 import ContentCard from '../../components/ContentCard.astro';
 import MainLayout from '../../layouts/main.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import { getEvents } from '../../utils/static-content';
 
 const events = await getEvents();
 ---
 
 <MainLayout title="Events" description="Upcoming community events in Emdeni, Soweto.">
-	<main id="main-content">
-		<header class="page-heading">
-			<p class="section-kicker">Save the date</p>
-			<h1>What's happening</h1>
-			<p>Gatherings, activities, and opportunities to meet up in Emdeni.</p>
-		</header>
-		<section class="section listing-section" aria-label="Upcoming events">
+	<main id="main-content" class="record-page listing-page">
+		<article class="record-shell">
+			<RecordHeader label="EVENTS" eyebrow="Save the date" title="What's happening" summary="Gatherings, activities, and opportunities to meet up in Emdeni." />
+			<section class="section listing-section" aria-label="Upcoming events">
 			{events.length ? (
 				<div class="card-grid">
 					{events.map((event) => (
@@ -21,6 +19,7 @@ const events = await getEvents();
 					))}
 				</div>
 			) : <p class="empty-state">There are no upcoming events posted right now. Check back for the next gathering.</p>}
-		</section>
+			</section>
+		</article>
 	</main>
 </MainLayout>

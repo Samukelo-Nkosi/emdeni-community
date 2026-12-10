@@ -1,6 +1,7 @@
 ---
 import { PortableText } from 'astro-portabletext';
 import RecordSidebar from '../../components/RecordSidebar.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import MainLayout from '../../layouts/main.astro';
 import { getImageUrl } from '../../utils/images';
 import { getProject, getProjectSlugs, getProjects, getUpdates } from '../../utils/static-content';
@@ -25,12 +26,7 @@ const relatedItems = [
 <MainLayout title={project.title ?? 'Community project'} description={project.summary ?? undefined}>
 	<main id="main-content" class="record-page">
 		<article class="record-shell">
-			<header class="record-header">
-				<div class="record-index"><span>PROJECT</span><span>COMMUNITY RECORD</span><span class="record-state"><i aria-hidden="true"></i> {project.status?.toUpperCase() ?? 'IN PROGRESS'}</span></div>
-				<p class="record-eyebrow">Community project</p>
-				<h1 class="page-heading-title">{project.title}</h1>
-				<p class="record-deck">{project.summary}</p>
-			</header>
+			<RecordHeader label="PROJECT" eyebrow="Community project" title={project.title ?? 'Community project'} summary={project.summary} state={project.status?.toUpperCase() ?? 'IN PROGRESS'} />
 			<div class="record-layout">
 				<div class="record-content">
 					{imageUrl && <figure class="record-image"><img src={imageUrl} alt={project.mainImage?.alt ?? ''} loading="lazy" /></figure>}

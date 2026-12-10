@@ -36,8 +36,9 @@ const summaryForDisplay = (summary?: string) => summary && summary.trim().length
 	<main id="main-content" class="archive-home">
 		<section class="archive-search" id="community-search" aria-labelledby="archive-title">
 			<div class="archive-search-heading">
-				<p class="archive-kicker">EMDENI KAS'LAM <span>·</span> COMMUNITY RECORD</p>
-				<h1 id="archive-title">Find what's happening <em>ekasi.</em></h1>
+				<div class="home-record-index"><strong>COMMUNITY</strong><span>RECORD · EMDENI, SOWETO</span><span class="home-record-state"><i aria-hidden="true"></i> OPEN ARCHIVE</span></div>
+				<p class="archive-kicker">EMDENI KAS'LAM <span>·</span> A COMMUNITY RECORD</p>
+				<h1 id="archive-title">Emdeni Kas'Lam</h1>
 				<p>{homePage?.heroDescription ?? 'The people, stories, gatherings, and ideas shaping Emdeni, Soweto.'}</p>
 			</div>
 			<form class="archive-search-form" id="community-search-form" role="search">
@@ -47,13 +48,13 @@ const summaryForDisplay = (summary?: string) => summary && summary.trim().length
 					<input id="community-search-input" type="search" placeholder="Search updates, events, projects..." autocomplete="off" />
 					<button type="submit">Search <ArrowRight size={16} aria-hidden="true" /></button>
 				</div>
-				<p id="community-search-status" class="search-hint" aria-live="polite">Search the latest records from around Emdeni.</p>
+				<p id="community-search-status" class="search-hint" aria-live="polite">Find a story, gathering, or local initiative.</p>
 			</form>
-			<div class="archive-counts" aria-label="Published community records">
+			<div class="archive-counts" aria-label="Community record counts">
 				<div><strong>{counts.updates}</strong><span>UPDATES</span></div>
 				<div><strong>{counts.events}</strong><span>UPCOMING EVENTS</span></div>
 				<div><strong>{counts.projects}</strong><span>PROJECTS</span></div>
-				<p>Records shared by Emdeni Kas'Lam</p>
+				<p>Published by the community</p>
 			</div>
 		</section>
 
@@ -67,8 +68,8 @@ const summaryForDisplay = (summary?: string) => summary && summary.trim().length
 					<div class="lead-image lead-image-placeholder" aria-hidden="true"><span>EMDENI<br />KAS'LAM</span><small>COMMUNITY · SOWETO</small></div>
 				)}
 				<div class="lead-copy">
-					<p class="record-label">{featuredUpdate ? 'CURRENT FEATURE · COMMUNITY UPDATE' : 'WELCOME · EMDENI, SOWETO'}</p>
-					<h2>{featuredUpdate?.title ?? homePage?.heroHeading ?? 'Emdeni Kas\'Lam'}</h2>
+					<p class="record-label">{featuredUpdate ? 'LATEST STORY · COMMUNITY UPDATE' : 'WELCOME · EMDENI, SOWETO'}</p>
+					<h2>{featuredUpdate?.title ?? 'A living record of Emdeni'}</h2>
 					<p class="lead-summary">{featuredUpdate ? summaryForDisplay(featuredUpdate.summary) : homePage?.introduction ?? 'Get to know the latest trends ekasi lakho. Find the updates, gatherings, and community projects happening around us.'}</p>
 					<div class="lead-actions">
 						<a class="lead-primary" href={featuredUpdate ? `/updates/${featuredUpdate.slug}/` : 'https://www.facebook.com/share/g/18VwQ9VGGq/'} target={featuredUpdate ? undefined : '_blank'} rel={featuredUpdate ? undefined : 'noreferrer'}>{featuredUpdate ? 'Read the update' : 'Join the community'} <ArrowRight size={16} aria-hidden="true" /></a>

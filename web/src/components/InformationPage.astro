@@ -1,5 +1,6 @@
 ---
 import { PortableText } from 'astro-portabletext';
+import RecordHeader from './RecordHeader.astro';
 import MainLayout from '../layouts/main.astro';
 import { getInformationPage, getSiteSettings } from '../utils/static-content';
 
@@ -17,10 +18,10 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefin
 ---
 
 <MainLayout title={page?.title ?? title} description={page?.summary ?? summary}>
-	<main id="main-content" class="info-page">
-		<p class="section-kicker">Emdeni - Soweto</p>
-		<h1 class="page-heading-title">{page?.title ?? title}</h1>
-		<p class="detail-summary">{page?.summary ?? summary}</p>
+	<main id="main-content" class="record-page info-page">
+		<article class="record-shell">
+			<RecordHeader label={pageType.replace('-', ' ').toUpperCase()} eyebrow="Emdeni · Soweto" title={page?.title ?? title} summary={page?.summary ?? summary} state="REFERENCE" />
+			<section class="info-content">
 		{page?.body ? (
 			<div class="rich-copy"><PortableText value={page.body} /></div>
 		) : (
@@ -38,5 +39,7 @@ const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefin
 			</div>
 		)}
 		{pageType === 'get-involved' && <p><a class="button-link" href="/contact/">Contact the community</a></p>}
+			</section>
+		</article>
 	</main>
 </MainLayout>

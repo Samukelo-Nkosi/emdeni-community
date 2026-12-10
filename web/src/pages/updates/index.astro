@@ -1,19 +1,17 @@
 ---
 import ContentCard from '../../components/ContentCard.astro';
 import MainLayout from '../../layouts/main.astro';
+import RecordHeader from '../../components/RecordHeader.astro';
 import { getUpdates } from '../../utils/static-content';
 
 const updates = await getUpdates();
 ---
 
 <MainLayout title="Updates" description="News and notices from the Emdeni community.">
-	<main id="main-content">
-		<header class="page-heading">
-			<p class="section-kicker">The latest</p>
-			<h1>Updates from Emdeni</h1>
-			<p>News, notices, and stories shared by the community.</p>
-		</header>
-		<section class="section listing-section" aria-label="Community updates">
+	<main id="main-content" class="record-page listing-page">
+		<article class="record-shell">
+			<RecordHeader label="UPDATES" eyebrow="The latest" title="Updates from Emdeni" summary="News, notices, and stories shared by the community." />
+			<section class="section listing-section" aria-label="Community updates">
 			{updates.length ? (
 				<div class="card-grid">
 					{updates.map((update) => (
@@ -21,6 +19,7 @@ const updates = await getUpdates();
 					))}
 				</div>
 			) : <p class="empty-state">No updates have been published yet. New community news will appear here.</p>}
-		</section>
+			</section>
+		</article>
 	</main>
 </MainLayout>
