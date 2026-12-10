@@ -2,7 +2,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Search } from '@lucide/astro';
 import MainLayout from '../layouts/main.astro';
 import { getImageUrl } from '../utils/images';
-import { getHomePage } from '../utils/sanity';
+import { getHomePage } from '../utils/static-content';
 
 const homePage = await getHomePage();
 const updates = homePage?.recentUpdates ?? [];

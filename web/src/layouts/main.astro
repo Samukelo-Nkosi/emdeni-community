@@ -1,7 +1,7 @@
 ---
 import { Search } from '@lucide/astro';
 import '../styles/global.css';
-import { getSiteSettings } from '../utils/sanity';
+import { getSiteSettings } from '../utils/static-content';
 
 const { title, description = 'Community news, events, and initiatives from Emdeni, Soweto.' } = Astro.props;
 const settings = await getSiteSettings();

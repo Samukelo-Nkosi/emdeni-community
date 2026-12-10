@@ -3,7 +3,7 @@ import { PortableText } from 'astro-portabletext';
 import RecordSidebar from '../../components/RecordSidebar.astro';
 import MainLayout from '../../layouts/main.astro';
 import { getImageUrl } from '../../utils/images';
-import { getEvent, getEventSlugs, getEvents, getUpdates } from '../../utils/sanity';
+import { getEvent, getEventSlugs, getEvents, getUpdates } from '../../utils/static-content';
 
 export async function getStaticPaths() {
 	const events = await getEventSlugs();
