@@ -1,5 +1,5 @@
 ---
-import { Search } from '@lucide/astro';
+import { Moon, Search, Sun } from '@lucide/astro';
 import '../styles/global.css';
 import { getSiteSettings } from '../utils/static-content';
 
@@ -40,6 +40,12 @@ const navigation = [
 		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title ? `${title} | ${siteName}` : siteName}</title>
+		<script is:inline>
+			try {
+				const savedAppearance = localStorage.getItem('emdeni-appearance');
+				if (savedAppearance === 'dark') document.documentElement.dataset.theme = 'dark';
+			} catch {}
+		</script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main-content">Skip to content</a>
@@ -57,6 +63,10 @@ const navigation = [
 			</nav>
 			<div class="header-actions">
 				<a class="search-control" href="/#community-search" aria-label="Search Emdeni community records" title="Search"><Search size={19} strokeWidth={2} /></a>
+				<button class="theme-toggle" id="appearance-toggle" type="button" aria-label="Dark appearance" aria-pressed="false" title="Switch to dark appearance">
+					<span class="theme-icon-light" aria-hidden="true"><Sun size={18} strokeWidth={2} /></span>
+					<span class="theme-icon-dark" aria-hidden="true"><Moon size={18} strokeWidth={2} /></span>
+				</button>
 				<a class="header-group-link" href={facebookUrl} target="_blank" rel="noreferrer">Join the group <span aria-hidden="true">&rarr;</span></a>
 				<a class="contact-link" href={whatsappUrl ?? '/contact/'}>{whatsappUrl ? 'WhatsApp' : 'Contact'}</a>
 			</div>
@@ -123,5 +133,24 @@ const navigation = [
 				<a class="footer-top-link" href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
 			</div>
 		</footer>
+		<script is:inline>
+			const appearanceToggle = document.getElementById('appearance-toggle');
+			const updateAppearanceControl = () => {
+				const isDark = document.documentElement.dataset.theme === 'dark';
+				const nextLabel = isDark ? 'Switch to light appearance' : 'Switch to dark appearance';
+				appearanceToggle?.setAttribute('aria-pressed', String(isDark));
+				appearanceToggle?.setAttribute('title', nextLabel);
+			};
+			updateAppearanceControl();
+			appearanceToggle?.addEventListener('click', () => {
+				const isDark = document.documentElement.dataset.theme !== 'dark';
+				document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+				try {
+					if (isDark) localStorage.setItem('emdeni-appearance', 'dark');
+					else localStorage.removeItem('emdeni-appearance');
+				} catch {}
+				updateAppearanceControl();
+			});
+		</script>
 	</body>
 </html>

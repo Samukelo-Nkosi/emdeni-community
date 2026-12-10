@@ -1,35 +1,18 @@
 {
-  "homePage": {
-    "heroHeading": "Emdeni Kas'Lam",
-    "heroDescription": "Community updates, events, and projects from Emdeni, Soweto.",
-    "introduction": "Find the updates, gatherings, and community projects happening around us."
-  },
-  "updates": [],
-  "events": [],
-  "projects": [],
-  "informationPages": {
-    "about": {
-      "_id": "about",
-      "_type": "informationPage",
-      "title": "About Emdeni Community",
-      "summary": "A community hub for Emdeni, Soweto."
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
     },
-    "get-involved": {
-      "_id": "get-involved",
-      "_type": "informationPage",
-      "title": "Get involved",
-      "summary": "There are many ways to contribute to community life in Emdeni."
+    "traces": {
+      "enabled": false,
+      "head_sampling_rate": 1,
+      "persist": true
     },
-    "contact": {
-      "_id": "contact",
-      "_type": "informationPage",
-      "title": "Contact Emdeni Community",
-      "summary": "Get in touch with the people who publish this community hub."
+    "issue_detection": {
+      "enabled": false
     }
-  },
-  "siteSettings": {
-    "siteName": "Emdeni Kas'Lam",
-    "tagline": "Community record · Emdeni, Soweto",
-    "socialLinks": []
   }
 }
